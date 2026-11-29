@@ -1,0 +1,7 @@
+# gitleaks reports contain plaintext secrets. Never commit them.
+*.json
+!testdata/*.json
+*.db
+*.db-wal
+*.db-shm
+secrettrack
