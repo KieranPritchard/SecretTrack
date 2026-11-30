@@ -1,10 +1,14 @@
 package store
 
 import (
+	"crypto/rand"
 	"database/sql"
+	"encoding/hex"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
+
 	_ "modernc.org/sqlite"
 )
 
@@ -92,4 +96,46 @@ func (store *Store) migrate() error {
 		return err
 	}
 	return transaction.Commit()
+}
+
+// loadSalt reads the salt from meta, generating it on first run. The same
+// secret dedupes across reports, but hashes can't be precomputed elsewhere.
+func (store *Store) loadSalt() error {
+	// Stores the hex salt
+	var hexSalt string
+
+	// Extracts the salt from the metata data
+	err := store.db.QueryRow(`SELECT value FROM meta WHERE key = 'salt'`).Scan(&hexSalt)
+	
+	// Tracks if there are errors with the sql
+	if errors.Is(err, sql.ErrNoRows) {
+		// Creates the bytes variable for the new salt
+		bytes := make([]byte, 32)
+
+		// Reads the random bytes
+		_, err := rand.Read(bytes)
+		if err != nil {
+			return err
+		}
+
+		// Creates the new salt in a hexadecimal format and stores it
+		hexSalt = hex.EncodeToString(bytes)
+		if _, err := store.db.Exec(`INSERT INTO meta(key, value) VALUES('salt', ?)`, hexSalt); err != nil {
+			return err
+		}
+	} else if err != nil {
+		return err
+	}
+
+	// Decodes the salt and checks if it is corupt
+	salt, err := hex.DecodeString(hexSalt)
+	if err != nil {
+		return fmt.Errorf("corrupt salt in meta: %w", err)
+	}
+
+	// Stores the salt
+	store.salt = salt
+
+	// Returns nothing
+	return nil
 }
