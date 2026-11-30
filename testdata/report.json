@@ -1,0 +1,8 @@
+[
+  {"RuleID":"github-pat","Secret":"ghp_a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8","File":".env","StartLine":3,"Commit":"aaa111","Author":"kieran","Date":"2026-11-10T09:00:00Z"},
+  {"RuleID":"github-pat","Secret":"ghp_a1B2c3D4e5F6g7H8i9J0k1L2m3N4o5P6q7R8","File":"config.yml","StartLine":12,"Commit":"bbb222","Author":"kieran","Date":"2026-11-01T09:00:00Z"},
+  {"RuleID":"aws-access-token","Secret":"AKIAIOSFODNN7EXAMPLE","File":"deploy.sh","StartLine":7,"Commit":"ccc333","Author":"kieran","Date":"2026-11-05T12:00:00Z"},
+  {"RuleID":"generic-api-key","Secret":"hunter2","File":"app.py","StartLine":40,"Commit":"ddd444","Author":"kieran","Date":"2026-11-08T08:00:00Z"},
+  {"RuleID":"github-pat","Secret":"","File":"redacted.txt","StartLine":1,"Commit":"eee555","Author":"kieran","Date":"2026-11-09T08:00:00Z"},
+  {"RuleID":"github-pat","Secret":"ghp_Z9y8X7w6V5u4T3s2R1q0P9o8N7m6L5k4J3i2","File":"notes.txt","StartLine":2,"Commit":"","Author":"","Date":""}
+]
