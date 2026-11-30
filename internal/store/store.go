@@ -54,3 +54,42 @@ func Open(path string) (*Store, error) {
 
 // Function to close database connection
 func (store *Store) Close () error { return store.db.Close() }
+
+// Function to migrate the database schemas
+func (store *Store) migrate() error {
+	// Stores the version number of the schema
+	var version int
+
+	// Gets the version
+	err := store.db.QueryRow(`PRAGMA user_version`).Scan(&version)
+	if err != nil {
+		return err
+	}
+
+	// Checks if the schema versions are correct
+	if version >= schemaVersion {
+		return nil
+	}
+
+    // Creates a new transaction
+	transaction, err := store.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer transaction.Rollback()
+
+	// Checks if the version is valid
+	if version < 1 {
+		_, err := transaction.Exec(schemaV1)
+		if err != nil {
+			return fmt.Errorf("apply schema v1: %w", err)
+		}
+	}
+	
+	// Updates the schema version
+	_, err = transaction.Exec(fmt.Sprintf(`PRAGMA user_version = %d`, schemaVersion))
+	if err != nil {
+		return err
+	}
+	return transaction.Commit()
+}
