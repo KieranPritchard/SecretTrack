@@ -1,0 +1,47 @@
+package store
+
+import (
+	"database/sql"
+	"fmt"
+	"os"
+	"path/filepath"
+	_ "modernc.org/sqlite"
+)
+
+// Open opens (creating if needed) the database at path, runs migrations
+// and loads the per-database salt.
+func Open(path string) (*Store, error) {
+	// Creates the new database directory
+	err := os.MkdirAll(filepath.Dir(path), 0o700)
+	if err != nil {
+		return nil, fmt.Errorf("Error encountered with db dir: %w", err)
+	}
+
+	// Constructs the database connection string
+	databaseString := "file:" + path + "?_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)"
+
+	// Opens the connection to the database
+	db, err := sql.Open("sqlite", databaseString)
+	if err != nil {
+		return nil, err
+	}
+
+	// Sets a single writer so that sqlite does not error on me
+	db.SetMaxOpenConns(1)
+
+	// Generates a local store for migrations
+	localStore := &Store{db: db}
+	
+	if err := localStore.migrate(); err != nil {
+		db.Close()
+		return nil, err
+	}
+	if err := localStore.loadSalt(); err != nil {
+		db.Close()
+		return nil, err
+	}
+
+	// Keeps the database owner only
+	_ = os.Chmod(path, 0o600)
+	return localStore, nil
+}
