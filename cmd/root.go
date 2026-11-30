@@ -13,7 +13,7 @@ import (
 // Stores the path of the database file and the db path
 var (
 	dbPath string
-	st     *store.Store
+	stream *store.Store
 )
 
 // Defines the root command of the tool
@@ -36,12 +36,13 @@ var rootCmd = &cobra.Command{
 			return fmt.Errorf("open database: %w", err)
 		}
 		stream = dataStream
+
 		return nil
 	},
 	// Closes the data stream when finished
 	PersistentPostRunE: func(cmd *cobra.Command, args []string) error {
-		if st != nil {
-			return st.Close()
+		if stream != nil {
+			return stream.Close()
 		}
 		return nil
 	},
