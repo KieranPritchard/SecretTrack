@@ -31,6 +31,23 @@ type Sighting struct {
 	Author      string
 }
 
+// SightingAndFinding is a join of the findings and secrets tables, for listing.
+type SightingAndFinding struct {
+	FindingID   int64
+	SecretID    int64
+	RuleID      string
+	Fingerprint string
+	Hint        string
+	FirstExposedAt   time.Time // commit date, not ingest time
+	LastCheckedAt     time.Time
+	Repo        string
+	File        string
+	Line        int
+	CommitSHA   string
+	Author      string
+	Status      string
+}
+
 // Hint returns a redacted preview that is safe to store. Short secrets
 // get no preview at all, since first4+last4 of a short value is too much.
 func Hint(secret string) string {
