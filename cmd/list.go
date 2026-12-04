@@ -1,6 +1,9 @@
 package cmd
 
 import (
+	"fmt"
+	"text/tabwriter"
+
 	"github.com/spf13/cobra"
 )
 
@@ -16,13 +19,19 @@ var listCmd = &cobra.Command{
 			return err
 		}
 
-		// Prints each sighting to the command line
+		// Creates a new tab writer to format the output in a tabular format
+		writer := tabwriter.NewWriter(cmd.OutOrStdout(), 0, 0, 3, ' ', 0)
+
+		// Prints the header for the table
+		fmt.Fprintln(writer, "ID\tRepo\tFile\tLine\tSecret\tFingerprint")
+
+		// Loops through the sightings and prints each one in a tabular format
 		for _, sighting := range sightings {
-			cmd.Println(sighting)
+			fmt.Fprintf(writer, "%d\t%s\t%s\t%d\t%s\t%s\n", sighting.FindingID, sighting.Repo, sighting.File, sighting.Line, sighting.Hint, sighting.Fingerprint)
 		}
 
-		// Returns nil to indicate successful execution
-		return nil
+		// Flushes the tab writer to ensure all table rows are written
+		return writer.Flush()
 	},
 }
 
