@@ -1,7 +1,7 @@
 package models
 
-// Hint returns a redacted preview that is safe to store. Short secrets
-// get no preview at all, since first4+last4 of a short value is too much.
+// Hint returns the first and last four runes for secrets of at least 16 runes.
+// Shorter secrets are fully redacted.
 func Hint(secret string) string {
 	r := []rune(secret)
 	if len(r) < 16 {

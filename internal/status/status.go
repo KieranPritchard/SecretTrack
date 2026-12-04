@@ -10,6 +10,7 @@ import (
 	"kpritchard.co.uk/secrettrack/internal/store"
 )
 
+// ChangeSecretStatus validates CLI input and records a secret's status change.
 func ChangeSecretStatus(cmd *cobra.Command, secretStore *store.Store, idArg, status, changedBy, note, atArg string) error {
 	secretID, err := strconv.ParseInt(idArg, 10, 64)
 	if err != nil || secretID <= 0 {

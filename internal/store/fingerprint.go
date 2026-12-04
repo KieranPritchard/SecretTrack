@@ -5,7 +5,7 @@ import (
 	"encoding/hex"
 )
 
-// Fingerprint returns the salted SHA-256 of a secret value.
+// Fingerprint returns the SHA-256 digest of the database salt and secret value.
 func (store *Store) Fingerprint(secret string) string {
 	newHash := sha256.New()
 	newHash.Write(store.salt)

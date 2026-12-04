@@ -7,6 +7,7 @@ const (
 	EventStatusChanged = "status_changed"
 )
 
+// StatusChangeEvent is the audit detail stored for a lifecycle status change.
 type StatusChangeEvent struct {
 	From string `json:"from"`
 	To   string `json:"to"`

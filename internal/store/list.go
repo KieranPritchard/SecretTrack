@@ -7,7 +7,7 @@ import (
 	"kpritchard.co.uk/secrettrack/internal/models"
 )
 
-// ListAll returns one row for every finding, along with its secret details.
+// ListAll returns one row per finding with the associated secret details.
 func (store *Store) ListAll() ([]models.SightingAndFinding, error) {
 	rows, err := store.db.Query(`
 		SELECT f.id, s.id, s.rule_id, s.fingerprint, s.hint,

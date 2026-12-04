@@ -6,7 +6,6 @@ import (
 	"kpritchard.co.uk/secrettrack/internal/status"
 )
 
-// Defines the status command, which allows users to change a secret's lifecycle status to unknown, live, rotated, revoked, or false_positive. Each change is recorded with its time, actor, and note.
 var (
 	statusChangedBy string
 	statusNote      string
@@ -16,7 +15,7 @@ var (
 	rotateAt        string
 )
 
-// Initializes the status command by adding flags for the person who made the change, a note, and the time of the change. It also marks the "by" and "note" flags as required and adds the status command to the root command.
+// statusCmd changes a secret's lifecycle status.
 var statusCmd = &cobra.Command{
 	Use:   "status <secret-id> <status>",
 	Short: "Change a secret's lifecycle status",
@@ -28,7 +27,6 @@ Each change is recorded with its time, actor, and note.`,
 	},
 }
 
-// Initializes the rotate command by adding flags for the person who made the change, a note, and the time of the change. It also marks the "by" and "note" flags as required and adds the rotate command to the root command.
 func init() {
 	statusCmd.Flags().StringVar(&statusChangedBy, "by", "", "person who made the change")
 	statusCmd.Flags().StringVar(&statusNote, "note", "", "evidence or note for the change")

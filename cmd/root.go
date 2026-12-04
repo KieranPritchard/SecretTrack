@@ -10,13 +10,11 @@ import (
 	"kpritchard.co.uk/secrettrack/internal/store"
 )
 
-// Stores the path of the database file and the db path
 var (
 	dbPath string
 	stream *store.Store
 )
 
-// Defines the root command of the tool
 var rootCmd = &cobra.Command{
 	Use:   "secrettrack",
 	Short: "Track whether leaked secrets were rotated after exposure",
@@ -25,12 +23,10 @@ var rootCmd = &cobra.Command{
 		only "did it leak?".`,
 	SilenceUsage: true,
 	PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
-		// Let help/completion run without touching the database.
 		if cmd.Name() == "help" || cmd.Name() == "completion" {
 			return nil
 		}
 
-		// Opens the data stream and stops if there is an error
 		dataStream, err := store.Open(dbPath)
 		if err != nil {
 			return fmt.Errorf("open database: %w", err)
@@ -39,16 +35,17 @@ var rootCmd = &cobra.Command{
 
 		return nil
 	},
-	// Closes the data stream when finished
 	PersistentPostRunE: func(cmd *cobra.Command, args []string) error {
-		if stream != nil {
-			return stream.Close()
+		if stream == nil {
+			return nil
 		}
-		return nil
+		err := stream.Close()
+		stream = nil
+		return err
 	},
 }
 
-// Runs the root command when called
+// Execute runs the root command and exits with a non-zero status on failure.
 func Execute() {
 	err := rootCmd.Execute()
 	if err != nil {
@@ -56,12 +53,11 @@ func Execute() {
 	}
 }
 
-// Runs the init command to create the database
 func init() {
 	rootCmd.PersistentFlags().StringVar(&dbPath, "db", defaultDBPath(), "path to the SQLite database")
 }
 
-// Creates the default db path
+// defaultDBPath returns the default location of the SQLite database.
 func defaultDBPath() string {
 	home, err := os.UserHomeDir()
 	if err != nil {

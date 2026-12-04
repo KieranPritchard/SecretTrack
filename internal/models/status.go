@@ -1,7 +1,6 @@
 package models
 
-// Status values for a secret. Status is about the credential itself,
-// not about any single sighting of it.
+// Status values describe the credential, not an individual finding.
 const (
 	StatusUnknown       = "unknown"
 	StatusLive          = "live"
@@ -10,6 +9,7 @@ const (
 	StatusFalsePositive = "false_positive"
 )
 
+// ValidStatus reports whether status is one of the supported lifecycle values.
 func ValidStatus(status string) bool {
 	switch status {
 	case StatusUnknown, StatusLive, StatusRotated, StatusRevoked, StatusFalsePositive:

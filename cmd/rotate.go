@@ -7,7 +7,7 @@ import (
 	"kpritchard.co.uk/secrettrack/internal/status"
 )
 
-// Defines the rotate command, which is a subcommand of the status command. It allows users to mark a secret as rotated and record who rotated it, when, and a note.
+// rotateCmd marks a secret as rotated and records the actor and note.
 var rotateCmd = &cobra.Command{
 	Use:   "rotate <secret-id>",
 	Short: "Record that a secret has been rotated",
@@ -18,7 +18,6 @@ var rotateCmd = &cobra.Command{
 	},
 }
 
-// Initializes the rotate command by adding flags for the person who made the change, a note, and the time of the change. It also marks the "by" and "note" flags as required and adds the rotate command to the root command.
 func init() {
 	rotateCmd.Flags().StringVar(&rotateChangedBy, "by", "", "person who made the change")
 	rotateCmd.Flags().StringVar(&rotateNote, "note", "", "evidence or note for the change")

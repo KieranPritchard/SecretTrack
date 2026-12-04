@@ -1,9 +1,9 @@
 package store
 
-// Defines the schema version
+// schemaVersion is the latest database schema version.
 const schemaVersion = 1
 
-// Stores the queries to create the database
+// schemaV1 creates the initial database schema.
 const schemaV1 = `
 CREATE TABLE meta (
 	key   TEXT PRIMARY KEY,

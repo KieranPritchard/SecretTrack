@@ -12,7 +12,7 @@ import (
 	"kpritchard.co.uk/secrettrack/internal/models"
 )
 
-// SetStatus updates a secret's lifecycle status and records the change.
+// SetStatus updates a secret's lifecycle status and records the change atomically.
 func (store *Store) SetStatus(ctx context.Context, secretID int64, status, changedBy, note string, at time.Time) (string, error) {
 	if secretID <= 0 {
 		return "", fmt.Errorf("secret ID must be positive")

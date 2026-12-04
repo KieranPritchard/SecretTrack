@@ -3,35 +3,28 @@ package store
 import (
 	"database/sql"
 	"fmt"
+	_ "modernc.org/sqlite"
 	"os"
 	"path/filepath"
-	_ "modernc.org/sqlite"
 )
 
-// Open opens (creating if needed) the database at path, runs migrations
-// and loads the per-database salt.
+// Open opens or creates the database, applies migrations, and loads its salt.
 func Open(path string) (*Store, error) {
-	// Creates the new database directory
-	err := os.MkdirAll(filepath.Dir(path), 0o700)
-	if err != nil {
-		return nil, fmt.Errorf("Error encountered with db dir: %w", err)
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return nil, fmt.Errorf("create database directory: %w", err)
 	}
 
-	// Constructs the database connection string
 	databaseString := "file:" + path + "?_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)"
 
-	// Opens the connection to the database
 	db, err := sql.Open("sqlite", databaseString)
 	if err != nil {
 		return nil, err
 	}
 
-	// Sets a single writer so that sqlite does not error on me
 	db.SetMaxOpenConns(1)
 
-	// Generates a local store for migrations
 	localStore := &Store{db: db}
-	
+
 	if err := localStore.migrate(); err != nil {
 		db.Close()
 		return nil, err
@@ -41,7 +34,9 @@ func Open(path string) (*Store, error) {
 		return nil, err
 	}
 
-	// Keeps the database owner only
-	_ = os.Chmod(path, 0o600)
+	if err := os.Chmod(path, 0o600); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("restrict database permissions: %w", err)
+	}
 	return localStore, nil
 }
