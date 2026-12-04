@@ -23,11 +23,11 @@ var listCmd = &cobra.Command{
 		writer := tabwriter.NewWriter(cmd.OutOrStdout(), 0, 0, 3, ' ', 0)
 
 		// Prints the header for the table
-		fmt.Fprintln(writer, "ID\tRepo\tFile\tLine\tSecret\tFingerprint")
+		fmt.Fprintln(writer, "Secret ID\tStatus\tRepo\tFile\tLine\tSecret\tFingerprint")
 
 		// Loops through the sightings and prints each one in a tabular format
 		for _, sighting := range sightings {
-			fmt.Fprintf(writer, "%d\t%s\t%s\t%d\t%s\t%s\n", sighting.FindingID, sighting.Repo, sighting.File, sighting.Line, sighting.Hint, sighting.Fingerprint)
+			fmt.Fprintf(writer, "%d\t%s\t%s\t%s\t%d\t%s\t%s\n", sighting.SecretID, sighting.Status, sighting.Repo, sighting.File, sighting.Line, sighting.Hint, sighting.Fingerprint)
 		}
 
 		// Flushes the tab writer to ensure all table rows are written

@@ -9,3 +9,12 @@ const (
 	StatusRevoked       = "revoked"
 	StatusFalsePositive = "false_positive"
 )
+
+func ValidStatus(status string) bool {
+	switch status {
+	case StatusUnknown, StatusLive, StatusRotated, StatusRevoked, StatusFalsePositive:
+		return true
+	default:
+		return false
+	}
+}
