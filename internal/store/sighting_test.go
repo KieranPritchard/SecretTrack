@@ -17,6 +17,7 @@ func TestRecordSightingsDeduplicatesSecretsAndFindings(t *testing.T) {
 	defer stream.Close()
 
 	ctx := context.Background()
+	// Repeated fingerprints share a secret while distinct locations remain findings.
 	firstSeen := time.Date(2024, time.January, 10, 0, 0, 0, 0, time.UTC)
 	first := models.Sighting{
 		RuleID:      "test-rule",

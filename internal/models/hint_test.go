@@ -17,6 +17,7 @@ func TestHintRedactsShortSecretsAndPreviewsLongSecrets(t *testing.T) {
 }
 
 func TestHintCountsUnicodeRunes(t *testing.T) {
+	// The preview length is measured in runes so multibyte characters stay intact.
 	secret := "密钥前缀" + strings.Repeat("界", 8) + "密钥后缀"
 	if got, want := Hint(secret), "密钥前缀…密钥后缀"; got != want {
 		t.Fatalf("Hint(unicode secret) = %q, want %q", got, want)

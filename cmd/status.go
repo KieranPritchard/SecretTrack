@@ -19,8 +19,9 @@ var (
 var statusCmd = &cobra.Command{
 	Use:   "status <secret-id> <status>",
 	Short: "Change a secret's lifecycle status",
-	Long: `Change a secret's status to unknown, live, rotated, revoked, or false_positive.
-Each change is recorded with its time, actor, and note.`,
+	Long: `Change a secret's status to unknown, live, suspected_inactive, rotated, revoked, or false_positive.
+Each change is recorded with its time, actor, and note. suspected_inactive means
+a check suggests the credential is unavailable; it is not confirmation of rotation.`,
 	Args: cobra.ExactArgs(2),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		return status.ChangeSecretStatus(cmd, stream, args[0], args[1], statusChangedBy, statusNote, statusAt)

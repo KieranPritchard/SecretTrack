@@ -82,9 +82,17 @@ secrettrack --db ./secrettrack.db status 1 revoked \
   --note "Old credential disabled in the provider console"
 ```
 
-Both commands require `--by` and `--note`. The change time defaults to the
-current time; pass `--at` with an RFC3339 timestamp to record when the change
-actually occurred:
+Record an inconclusive or failed availability check without claiming rotation:
+
+```sh
+secrettrack --db ./secrettrack.db status 1 suspected_inactive \
+  --by "Example User" \
+  --note "Provider check failed; cause not confirmed"
+```
+
+Status changes and rotations require `--by` and `--note`. The change time
+defaults to the current time; pass `--at` with an RFC3339 timestamp to record
+when the change actually occurred:
 
 ```sh
 secrettrack --db ./secrettrack.db rotate 1 \
@@ -99,6 +107,7 @@ Supported statuses are:
 | --- | --- |
 | `unknown` | No lifecycle action has been recorded; this is the initial status. |
 | `live` | The credential is believed to remain usable. |
+| `suspected_inactive` | A check suggests the credential is unavailable; the cause is unconfirmed. |
 | `rotated` | A replacement credential has been issued. |
 | `revoked` | The credential has been disabled. |
 | `false_positive` | The finding is not a real secret. |
@@ -106,6 +115,28 @@ Supported statuses are:
 Each successful change updates the current status and appends an event with the
 previous and new status, actor, note, and timestamp. Repeating the current
 status is rejected rather than creating a misleading change event.
+
+An unavailable credential is not proof of rotation: it may have expired, been
+revoked, lost permissions, or been affected by a provider or network problem.
+SecretTrack does not currently probe GitHub tokens or treat a failed check as
+rotation. Only an explicit `rotated` status records a confirmed rotation.
+
+## Exposure report
+
+Summarize open exposures, time to confirmed rotation, and secrets currently
+marked live beyond a threshold:
+
+```sh
+secrettrack --db ./secrettrack.db report --live-after-days 30
+```
+
+Open exposures include `unknown`, `live`, and `suspected_inactive` secrets.
+Age is measured from the earliest known finding date and grouped into `<7`,
+`7–<30`, `30–<90`, and `90+` day buckets; exposures without a date are reported
+separately. The time-to-rotate average and median use the first recorded
+rotation event for secrets with an exposure date no later than that event.
+`--live-after-days` counts only secrets currently marked `live` with a known
+exposure date, not unknown or suspected inactive secrets.
 
 ## Data and security
 
