@@ -82,7 +82,7 @@ func (store *Store) SetStatus(ctx context.Context, secretID int64, status, chang
 		return "", err
 	}
 
-	// Commit the transaction to finalize the status update and event recording. If there is an error committing the transaction, it is returned.
+	// Commit the transaction to finalize the status update and event recording. If there is an error committing the transaction, it is returned. This ensures that the changes are persisted to the database and that the secret's status and event log remain consistent.
 	err = transaction.Commit(); 
 	if err != nil {
 		return "", err
