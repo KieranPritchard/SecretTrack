@@ -34,11 +34,11 @@ Example:
 		var reader io.Reader
 
 		// Check if the argument is "-", indicating that the report should be read from standard input.
-		if ingestRepo == "-" {
+		if args[0] == "-" {
 			reader = cmd.InOrStdin()
 		} else {
 			// Checks if the file path is valid
-			path, err := input.PrepareFilePath(ingestRepo)
+			path, err := input.PrepareFilePath(args[0])
 			if err != nil {
 				return err
 			}

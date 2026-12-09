@@ -45,7 +45,7 @@ func TestCLIIngestRotateStatusAndList(t *testing.T) {
 	}
 
 	output = executeCLI(t, "", "--db", db, "list")
-	if !strings.Contains(output, "Secret ID") || !strings.Contains(output, "unknown") {
+	if !strings.Contains(output, "Secret ID") || !strings.Contains(output, "unknown") || !strings.Contains(output, "sample-service") {
 		t.Fatalf("list output did not show the new secret and status: %q", output)
 	}
 
