@@ -8,6 +8,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"kpritchard.co.uk/secrettrack/internal/ingest"
+	"kpritchard.co.uk/secrettrack/internal/input"
 	"kpritchard.co.uk/secrettrack/internal/models"
 )
 
@@ -36,8 +37,14 @@ Example:
 		if ingestRepo == "-" {
 			reader = cmd.InOrStdin()
 		} else {
+			// Checks if the file path is valid
+			path, err := input.PrepareFilePath(ingestRepo)
+			if err != nil {
+				return err
+			}
+
 			// Open the specified file for reading. If there is an error opening the file, return the error.
-			file, err := os.Open(ingestRepo)
+			file, err := os.Open(path)
 			if err != nil {
 				return err
 			}
