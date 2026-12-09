@@ -33,11 +33,11 @@ Example:
 		var reader io.Reader
 
 		// Check if the argument is "-", indicating that the report should be read from standard input.
-		if args[0] == "-" {
+		if ingestRepo == "-" {
 			reader = cmd.InOrStdin()
 		} else {
 			// Open the specified file for reading. If there is an error opening the file, return the error.
-			file, err := os.Open(args[0])
+			file, err := os.Open(ingestRepo)
 			if err != nil {
 				return err
 			}
@@ -102,7 +102,7 @@ Example:
 	},
 }
 
-// init function initializes the ingest command by defining the "repo" flag and adding the command to the root command. The "repo" flag allows users to specify a label for the repository from which the report was ingested.
+// The "repo" flag allows users to specify a label for the repository from which the report was ingested.
 func init() {
 	ingestCmd.Flags().StringVar(&ingestRepo, "repo", "", "label for the repository this report came from")
 	rootCmd.AddCommand(ingestCmd)
