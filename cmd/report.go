@@ -42,7 +42,7 @@ recorded rotation, and secrets currently marked live beyond the selected age.`,
 		fmt.Fprintf(out, "  90+ days:       %d\n", report.OpenByAge.Over90Days)
 		fmt.Fprintf(out, "  Undated:        %d\n", report.UndatedOpen)
 
-		// Output the time to confirmed rotation statistics, including the number of secrets measured, average time to rotate, median time to rotate, and any unmeasurable rotations. 
+		// Output the time to confirmed rotation statistics, including the number of secrets measured, average time to rotate, median time to rotate, and any unmeasurable rotations.
 		fmt.Fprintln(out, "Time to confirmed rotation:")
 
 		// If there are no measurable rotations, indicate that as well.

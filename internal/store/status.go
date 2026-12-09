@@ -31,14 +31,14 @@ func (store *Store) SetStatus(ctx context.Context, secretID int64, status, chang
 		at = time.Now().UTC()
 	}
 
-	// Begin a new database transaction to ensure that the status update and event recording are performed atomically. 
+	// Begin a new database transaction to ensure that the status update and event recording are performed atomically.
 	transaction, err := store.db.BeginTx(ctx, nil)
 	if err != nil {
 		return "", err
 	}
 	defer transaction.Rollback()
 
-	// Retrieve the current status of the secret from the database. 
+	// Retrieve the current status of the secret from the database.
 	var previousStatus string
 	err = transaction.QueryRowContext(ctx, `SELECT status FROM secrets WHERE id = ?`, secretID).Scan(&previousStatus)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -48,12 +48,12 @@ func (store *Store) SetStatus(ctx context.Context, secretID int64, status, chang
 		return "", err
 	}
 
-	// If the secret already has the desired status, return an error indicating that no change is necessary. 
+	// If the secret already has the desired status, return an error indicating that no change is necessary.
 	if previousStatus == status {
 		return "", fmt.Errorf("secret %d already has status %q", secretID, status)
 	}
 
-	// Create a status change event to record the transition from the previous status to the new status. 
+	// Create a status change event to record the transition from the previous status to the new status.
 	event, err := json.Marshal(models.StatusChangeEvent{
 		From: previousStatus,
 		To:   status,
@@ -64,7 +64,7 @@ func (store *Store) SetStatus(ctx context.Context, secretID int64, status, chang
 		return "", fmt.Errorf("encode status change event: %w", err)
 	}
 
-	// Update the secret's status in the database and insert the status change event into the events table. 
+	// Update the secret's status in the database and insert the status change event into the events table.
 	_, err = transaction.ExecContext(ctx, `UPDATE secrets SET status = ? WHERE id = ?`, status, secretID)
 	if err != nil {
 		return "", err
@@ -76,14 +76,14 @@ func (store *Store) SetStatus(ctx context.Context, secretID int64, status, chang
 		eventKind = models.EventRotated
 	}
 
-	// Insert the status change event into the events table, including the secret ID, event kind, serialized event details, and the time of the change. 
+	// Insert the status change event into the events table, including the secret ID, event kind, serialized event details, and the time of the change.
 	_, err = transaction.ExecContext(ctx, `INSERT INTO events(secret_id, kind, detail, at) VALUES(?, ?, ?, ?)`, secretID, eventKind, string(event), fmtTime(at))
 	if err != nil {
 		return "", err
 	}
 
 	// Commit the transaction to finalize the status update and event recording. If there is an error committing the transaction, it is returned. This ensures that the changes are persisted to the database and that the secret's status and event log remain consistent.
-	err = transaction.Commit(); 
+	err = transaction.Commit()
 	if err != nil {
 		return "", err
 	}

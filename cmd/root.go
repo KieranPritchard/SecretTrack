@@ -46,7 +46,7 @@ var rootCmd = &cobra.Command{
 		if stream == nil {
 			return nil
 		}
-		// Close the database connection after the command has finished executing. 
+		// Close the database connection after the command has finished executing.
 		err := stream.Close()
 		stream = nil
 		return err

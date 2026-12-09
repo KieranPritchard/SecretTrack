@@ -23,7 +23,7 @@ func (store *Store) RecordSightings(ctx context.Context, sightings []models.Sigh
 	}
 	defer transaction.Rollback()
 
-	// Define a variable to hold the current time in UTC format. This timestamp will be used to record the time of each sighting in the database. 
+	// Define a variable to hold the current time in UTC format. This timestamp will be used to record the time of each sighting in the database.
 	now := time.Now().UTC().Format(timeFmt)
 
 	// Iterate over the provided sightings and process each one individually.
@@ -62,7 +62,7 @@ func (store *Store) RecordSightings(ctx context.Context, sightings []models.Sigh
 				return newResult, err
 			}
 			newResult.NewSecrets++
-		
+
 		// Handle the case where the secret already exists in the database (i.e., it is a known secret).
 		case err != nil:
 			return newResult, err
@@ -96,6 +96,6 @@ func (store *Store) RecordSightings(ctx context.Context, sightings []models.Sigh
 		}
 	}
 
-	// Commit the transaction to persist all changes to the database. 
+	// Commit the transaction to persist all changes to the database.
 	return newResult, transaction.Commit()
 }
