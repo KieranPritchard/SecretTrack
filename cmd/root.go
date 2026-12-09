@@ -10,11 +10,13 @@ import (
 	"kpritchard.co.uk/secrettrack/internal/store"
 )
 
+// Defines the variable to store the path to the SQLite database. This value can be set via a command-line flag.
 var (
 	dbPath string
 	stream *store.Store
 )
 
+// rootCmd represents the base command when called without any subcommands.
 var rootCmd = &cobra.Command{
 	Use:   "secrettrack",
 	Short: "Track whether leaked secrets were rotated after exposure",
@@ -23,22 +25,28 @@ var rootCmd = &cobra.Command{
 		only "did it leak?".`,
 	SilenceUsage: true,
 	PersistentPreRunE: func(cmd *cobra.Command, args []string) error {
+		// If the command being executed is "help" or "completion", skip the database initialization and return nil.
 		if cmd.Name() == "help" || cmd.Name() == "completion" {
 			return nil
 		}
 
+		// Open the SQLite database using the specified dbPath. If there is an error opening the database, return an error indicating that the database could not be opened.
 		dataStream, err := store.Open(dbPath)
 		if err != nil {
 			return fmt.Errorf("open database: %w", err)
 		}
+
+		// Assign the opened database connection to the global variable "stream" for use by other commands.
 		stream = dataStream
 
 		return nil
 	},
 	PersistentPostRunE: func(cmd *cobra.Command, args []string) error {
+		// If the command being executed is "help" or "completion", skip the database closure and return nil.
 		if stream == nil {
 			return nil
 		}
+		// Close the database connection after the command has finished executing. 
 		err := stream.Close()
 		stream = nil
 		return err

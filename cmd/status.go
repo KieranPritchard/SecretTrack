@@ -6,6 +6,7 @@ import (
 	"kpritchard.co.uk/secrettrack/internal/status"
 )
 
+// Defines the variables to store the details of the status change, including the person who made the change, a note or evidence for the change, and the time of the change. These values can be set via command-line flags.
 var (
 	statusChangedBy string
 	statusNote      string
@@ -28,6 +29,7 @@ a check suggests the credential is unavailable; it is not confirmation of rotati
 	},
 }
 
+// init function initializes the status command by defining the required flags and adding the command to the root command. The flags allow users to specify the person making the change, a note or evidence for the change, and the time of the change.
 func init() {
 	statusCmd.Flags().StringVar(&statusChangedBy, "by", "", "person who made the change")
 	statusCmd.Flags().StringVar(&statusNote, "note", "", "evidence or note for the change")

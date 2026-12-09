@@ -18,6 +18,7 @@ var rotateCmd = &cobra.Command{
 	},
 }
 
+// Defines the variables to store the details of the rotation, including the person who made the change, a note or evidence for the change, and the time of the change. These values can be set via command-line flags.
 func init() {
 	rotateCmd.Flags().StringVar(&rotateChangedBy, "by", "", "person who made the change")
 	rotateCmd.Flags().StringVar(&rotateNote, "note", "", "evidence or note for the change")
